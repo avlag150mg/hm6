@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Розширена форма реєстрації</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    form {
+      background-color: #fff;
+      padding: 25px 35px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      width: 350px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    .radio-group {
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      border: none;
+      background-color: #007bff;
+      color: white;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .error {
+      color: red;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .success {
+      color: green;
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <form id="registrationForm">
+    <h2>Форма реєстрації</h2>
+
+    <label>Ім’я:</label>
+    <input type="text" id="name" required>
+
+    <label>Email:</label>
+    <input type="email" id="email" required>
+
+    <label>Пароль:</label>
+    <input type="password" id="password" required>
+
+    <label>Дата народження:</label>
+    <input type="date" id="birthDate" required>
+
+    <label>Посада / Роль:</label>
+    <input type="text" id="role" required>
+
+    <label>Чи відвідували ви раніше наші заходи?</label>
+    <div class="radio-group">
+      <label><input type="radio" name="visited" value="так"> Так</label>
+      <label><input type="radio" name="visited" value="ні"> Ні</label>
+    </div>
+
+    <div id="eventField" class="hidden">
+      <label>Назвіть захід, який ви відвідували:</label>
+      <input type="text" id="eventName">
+    </div>
+
+    <div id="errorMsg" class="error"></div>
+    <div id="successMsg" class="success"></div>
+
+    <button type="submit">Зареєструватися</button>
+  </form>
+
+  <script>
+    const form = document.getElementById('registrationForm');
+    const eventField = document.getElementById('eventField');
+    const eventNameInput = document.getElementById('eventName');
+    const birthDateInput = document.getElementById('birthDate');
+    const errorMsg = document.getElementById('errorMsg');
+    const successMsg = document.getElementById('successMsg');
+    const visitedRadios = document.querySelectorAll('input[name="visited"]');
+
+    visitedRadios.forEach(radio => {
+      radio.addEventListener('change', () => {
+        if (radio.value === 'так') {
+          eventField.classList.remove('hidden');
+          eventNameInput.required = true;
+        } else {
+          eventField.classList.add('hidden');
+          eventNameInput.required = false;
+          eventNameInput.value = '';
+        }
+      });
+    });
+
+    function isAdult(birthDateValue) {
+      const birthDate = new Date(birthDateValue);
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      return age >= 18;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      successMsg.textContent = '';
+
+      const visited = document.querySelector('input[name="visited"]:checked');
+
+      if (!form.checkValidity() || !visited) {
+        errorMsg.textContent = 'Будь ласка, заповніть усі обов’язкові поля.';
+        return;
+      }
+
+      if (!isAdult(birthDateInput.value)) {
+        errorMsg.textContent = 'Вам має бути не менше 18 років!';
+        return;
+      }
+
+      if (visited.value === 'так' && !eventNameInput.value.trim()) {
+        errorMsg.textContent = 'Вкажіть назву заходу, який ви відвідували.';
+        return;
+      }
+
+      const user = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        birthDate: birthDateInput.value,
+        role: document.getElementById('role').value.trim(),
+        visited: visited.value,
+        eventName: visited.value === 'так' ? eventNameInput.value.trim() : '—'
+      };
+
+      console.log('Дані користувача:', user);
+      successMsg.textContent = '` Форма успішно відправлена!';
+      form.reset();
+      eventField.classList.add('hidden');
+    });
+  </script>
+
+</body>
+</html>
